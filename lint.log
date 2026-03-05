@@ -1,0 +1,7 @@
+
+C:\Users\DELL\Desktop\UI\TaskDashboard\src\screens\DashboardScreen.tsx
+  56:8  error  React Hook useMemo has an unnecessary dependency: 'tasks.length'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+  97:8  error  React Hook useCallback has a missing dependency: 'tasks.length'. Either include it or remove the dependency array   react-hooks/exhaustive-deps
+
+✖ 2 problems (2 errors, 0 warnings)
+

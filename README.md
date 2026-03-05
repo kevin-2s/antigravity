@@ -1,97 +1,88 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TaskDashboard - Offline-First App con React Native CLI
 
-# Getting Started
+Aplicación simplificada tipo Trello/Asana que permite gestionar un listado de tareas con arquitectura fuertemente orientada a dar prioridad al modo fuera de línea (offline-first).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Arquitectura Offline-First
 
-## Step 1: Start Metro
+La aplicación implementa una arquitectura **Offline-First real**. Esto significa que:
+1. **La base de datos local (Realm) es la ÚNICA fuente de la verdad para la UI.** Ningún componente consume directamente datos de la red para renderizarse.
+2. **La API externa solo existe para sincronización.** En el arranque de la app o mediante *Pull-to-refresh*, un servicio (`syncTasks`) obtiene los datos desde `dummyjson.com/todos` y actualiza la base de datos local insertando solo las tareas nuevas o combinando cambios.
+3. **Las mutaciones de usuario son instantáneas.** Al alternar el estado de una tarea entre pendiente/completada, el cambio se escribe directamente en Realm, y los componentes visuales reaccionan automáticamente a la mutación en milisegundos.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+### Separación de Estado (Dominio vs UI)
+Hemos segregado estricta y deliberadamente el tipo de estado:
+- **Estado de Dominio (Datos del negocio):** Gestionado de forma exclusiva por **Realm**. Las tareas, IDs y su estatus recaen en la base de datos local.
+- **Estado de Interfaz de Usuario (UI):** Gestionado por **Redux Toolkit**. Contempla filtros activos (`all`, `completed`, `pending`) y estado de carga de la sincronización (`loading`, `refreshing`, `idle`, `error`). 
+Esta separación garantiza que nuestra base de datos no contamine la lógica de negocio con variables visuales, y que Redux no almacene enormes colecciones de datos perdiendo el rendimiento del recolector de basura nativo.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Justificación de Herramientas
 
-```sh
-# Using npm
-npm start
+### ¿Por qué Realm?
+- **Eficiencia y rendimiento nativo:** Mapea los datos del disco directamente (zero-copy) mediante un motor escrito en C++. Esto elimina sobrecargas drásticas presentes en soluciones como AsyncStorage o SQLite estándar (via bridges pesados).
+- **Reactividad automática:** `@realm/react` expone el hook `useQuery` que vuelve a renderizar instintivamente cualquier componente UI atado a una colección específica cuando los datos subyacentes cambian.
+- **Ideal para Offline-First:** Cumple con la premisa de persistencia local robusta e hilo rápido de recuperación.
 
-# OR using Yarn
-yarn start
-```
+### ¿Por qué Redux Toolkit (RTK)?
+- **Predictibilidad y DevTools:** Aporta reducers puros inmutables.
+- **Bajo boilerplate:** En vez de utilizar Redux clásico que requería mucha ceremonia (actions, types exhaustivos), RTK simplifica la definición de `slices`.
+- Al segmentar el estado global puramente a variables derivadas de navegación/visualización (como filtros), RTK brilla administrando ese scope global de la app de forma segura e inmutable.
 
-## Step 2: Build and run your app
+## Mantenibilidad y Testeabilidad
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Mantenibilidad
+- **Arquitectura de capas ligeras:** Los componentes visuales (como `TaskItem` y `DashboardScreen`) solo "ven" la UI. Los servicios estáticos como `TaskService` encapsulan los side-effects o mutaciones hacia Realm o APIs HTTP.
+- **TypeScript Strict:** Imposibilita la regresión con datos mutantes y castiga el uso de variables "any", resultando en un autocompletado rígido de los modelos en toda la aplicación.
+- **Componentes Nativos Encapsulados:**  `AvatarView` es un wrapper directo del componente nativo lo que hace el código en React legible y su lógica central nativa puede evolucionar en Objective-C/Swift o Java/Kotlin de manera independiente.
 
-### Android
+### Testeabilidad
+Se utiliza **Jest** para cubrir exhaustivamente las reglas de negocio, aislando la lógica asíncrona y funcional:
+- Testeo del **Redux UI Slice** para ver que los estados visuales mutan apropiadamente (por ejemplo, al cambiar los filtros).
+- **Inyección o Mocking:** Se *mockean* las clases de `Realm` y llamadas asíncronas tipo `globalThis.fetch`.
+- Los tests prueban si `syncTasks` inserta correctamente datos previendo cruces.
+- Los tests cubren `toggleTaskStatus` para ratificar que la mutación se realiza sobre la instancia correcta dentro del callback `realm.write()`.
 
-```sh
-# Using npm
-npm run android
+---
 
-# OR using Yarn
-yarn android
-```
+## Componente UI Nativo: AvatarView
+Se desarrolló un componente personalizado que dibuja de forma eficiente el avatar de un usuario de manera 100% nativa.
+- **Android:** Implementado en Kotlin sobre una subclase de `View`, administrado por un `SimpleViewManager`. Expone la prop `name` y re-dibuja dinámicamente sobre el canvas del sistema Android (Circle y Font Metrics).
+- **iOS:** Implementado en Swift/Objective-C usando un `RCTViewManager`. Dibuja sobre el context CoreGraphics directamente al recibir actualizaciones de la prop `name`.
 
-### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+---
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## Instalación y Ejecución
 
-```sh
-bundle install
-```
+### Prerrequisitos
+- Node.js (>= 18)
+- Java Development Kit (JDK) 17+
+- Android Studio / Xcode
+- CocoaPods (`sudo gem install cocoapods`)
 
-Then, and every time you update your native dependencies, run:
+### Pasos
 
-```sh
-bundle exec pod install
-```
+1. Instalar las dependencias de Node.js:
+   ```bash
+   npm install
+   ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+2. Configurar el entorno nativo iOS:
+   ```bash
+   cd ios && pod install && cd ..
+   ```
 
-```sh
-# Using npm
-npm run ios
+3. Ejecutar la aplicación:
+   
+   **Para Android:**
+   ```bash
+   npm run android
+   ```
+   **Para iOS:**
+   ```bash
+   npm run ios
+   ```
 
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+4. Para ejecutar las pruebas unitarias:
+   ```bash
+   npm test
+   ```

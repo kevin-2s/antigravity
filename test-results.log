@@ -1,0 +1,45 @@
+PASS src/store/uiSlice.test.ts
+PASS src/services/TaskService.test.ts (5.756 s)
+  ● Console
+
+    console.error
+      Failed to sync tasks: Error: Network Error
+          at Object.<anonymous> (C:\Users\DELL\Desktop\UI\TaskDashboard\src\services\TaskService.test.ts:50:59)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\@babel\runtime\helpers\asyncToGenerator.js:3:17)
+          at asyncGeneratorStep (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at _next (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7)
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\@babel\runtime\helpers\asyncToGenerator.js:14:12)
+          at Promise.then.completed (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:95:5)
+          at _runTest (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\run.js:121:9)
+          at run (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (C:\Users\DELL\Desktop\UI\TaskDashboard\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+
+      38 |         });
+      39 |     } catch (error) {
+    > 40 |         console.error('Failed to sync tasks:', error);
+         |                 ^
+      41 |         throw error;
+      42 |     }
+      43 | };
+
+      at error (src/services/TaskService.ts:40:17)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+PASS __tests__/App.test.tsx (19.131 s)
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 3 passed, 3 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        22.942 s
+Ran all test suites.
